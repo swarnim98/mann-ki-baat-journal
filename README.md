@@ -1,7 +1,7 @@
 # Make it Count
 
 A voice-first journal for Hinglish/code-mixed speech that finds patterns in
-your own words — built for a Stripe-sponsored buildathon (Usage-Based track).
+your own words - built for a Stripe-sponsored buildathon (Usage-Based track).
 
 Speak or type a journal entry → it's transcribed and stored, encrypted, under
 your account. Run a **Pattern Scan** over the last 30/90/365 days and
