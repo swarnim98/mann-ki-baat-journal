@@ -5,8 +5,8 @@ your own words - built for a Stripe-sponsored buildathon (Usage-Based track).
 
 Speak or type a journal entry → it's transcribed and stored, encrypted, under
 your account. Run a **Pattern Scan** over the last 30/90/365 days and
-OpenAI (`gpt-4o-mini`) surfaces observations grounded in direct quotes from
-your own entries — never a diagnosis, always with a disclaimer. Scans cost
+Gemini surfaces observations grounded in direct quotes from your own
+entries — never a diagnosis, always with a disclaimer. Scans cost
 **Insight Credits**, bought through Stripe Checkout in test mode.
 
 ## Stack
@@ -15,7 +15,7 @@ your own entries — never a diagnosis, always with a disclaimer. Scans cost
 - Supabase (Postgres + Auth + Storage)
 - [Sarvam AI](https://docs.sarvam.ai) `saaras` for speech-to-text (auto-detects
   code-mixed Hindi/English)
-- OpenAI `gpt-4o-mini` for Pattern Scan
+- Google Gemini (free tier) for Pattern Scan
 - Stripe (test mode) for credits
 
 ## Setup
@@ -56,12 +56,15 @@ the current default. Sarvam's public docs don't document a per-request
 zero-data-retention flag at the time of writing — check their enterprise
 terms/privacy policy directly before relying on that for a real deployment.
 
-### 4. OpenAI
+### 4. Gemini
 
-Set `OPENAI_API_KEY`. Pattern Scan calls `gpt-4o-mini` with `store: false` to
-opt the request out of OpenAI's default retention for model improvement.
-(Org-level Zero Data Retention, if your account is contracted for it, is a
-separate dashboard setting, not a request parameter.)
+Get a free API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+and set `GEMINI_API_KEY`. Pattern Scan defaults to `gemini-3.8-flash`, which
+is free under Google AI Studio's rate limits — override with `GEMINI_MODEL`
+if you want a different one. Note: free-tier Gemini usage may be used by
+Google to improve their models (unlike a paid API key) — fine for demo/seeded
+data, worth switching to a paid key before sending real journal content
+through it.
 
 ### 5. Stripe (test mode)
 

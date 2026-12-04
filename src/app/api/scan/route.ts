@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptJournalContent } from "@/lib/crypto/journal";
-import { runPatternScan } from "@/lib/openai/patternScan";
+import { runPatternScan } from "@/lib/gemini/patternScan";
 import {
   SCAN_WINDOW_CREDIT_COST,
   SCAN_WINDOW_DAYS,

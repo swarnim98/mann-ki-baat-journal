@@ -1,12 +1,12 @@
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import type { ScanWindow } from "@/lib/supabase/types";
 import { SCAN_WINDOW_LABEL } from "@/lib/supabase/types";
 
-let _client: OpenAI | undefined;
+let _client: GoogleGenAI | undefined;
 
-function getClient(): OpenAI {
+function getClient(): GoogleGenAI {
   if (!_client) {
-    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    _client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   }
   return _client;
 }
@@ -48,20 +48,14 @@ export async function runPatternScan(
     ...entries.map((e) => `[${e.date}] ${e.content}`),
   ].join("\n");
 
-  const completion = await getClient().chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: userContent },
-    ],
-    temperature: 0.4,
-    // Opt out of OpenAI retaining this request for model-improvement purposes.
-    // (Org-level Zero Data Retention, if contracted, is a separate account setting.)
-    store: false,
+  const response = await getClient().models.generateContent({
+    model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    contents: userContent,
+    config: {
+      systemInstruction: SYSTEM_PROMPT,
+      temperature: 0.4,
+    },
   });
 
-  return (
-    completion.choices[0]?.message?.content?.trim() ??
-    "No observations could be generated for this window."
-  );
+  return response.text?.trim() ?? "No observations could be generated for this window.";
 }
