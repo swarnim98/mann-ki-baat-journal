@@ -85,7 +85,8 @@ create or replace view public.credit_balances as
 create table if not exists public.scan_results (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  window text not null check (window in ('30d', '90d', '1y')),
+  -- "window" is a reserved SQL keyword, so the column is named scan_window.
+  scan_window text not null check (scan_window in ('30d', '90d', '1y')),
   content text not null,
   entry_count integer not null default 0,
   created_at timestamptz not null default now()

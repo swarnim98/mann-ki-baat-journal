@@ -23,7 +23,7 @@ export interface CreditLedgerRow {
 export interface ScanResult {
   id: string;
   user_id: string;
-  window: ScanWindow;
+  scan_window: ScanWindow;
   content: string;
   entry_count: number;
   created_at: string;

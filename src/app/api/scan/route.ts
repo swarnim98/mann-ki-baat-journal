@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     .from("scan_results")
     .insert({
       user_id: auth.user.id,
-      window,
+      scan_window: window,
       content,
       entry_count: entries.length,
     })

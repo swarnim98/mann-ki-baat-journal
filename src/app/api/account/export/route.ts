@@ -24,7 +24,7 @@ export async function GET() {
       .order("created_at", { ascending: true }),
     supabase
       .from("scan_results")
-      .select("id, window, content, entry_count, created_at")
+      .select("id, scan_window, content, entry_count, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: true }),
   ]);
