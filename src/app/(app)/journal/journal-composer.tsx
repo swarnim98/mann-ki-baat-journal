@@ -6,6 +6,11 @@ import { useRouter } from "next/navigation";
 type Mode = "text" | "voice";
 type RecorderState = "idle" | "recording" | "processing";
 
+// Sarvam's real-time transcribe endpoint rejects audio over 30s (longer
+// clips need its separate batch API, which this app doesn't implement) —
+// so recording auto-stops just under that.
+const MAX_RECORDING_SECONDS = 28;
+
 export default function JournalComposer() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("text");
@@ -14,9 +19,11 @@ export default function JournalComposer() {
   const [savingText, setSavingText] = useState(false);
   const [recorderState, setRecorderState] = useState<RecorderState>("idle");
   const [lastTranscript, setLastTranscript] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(MAX_RECORDING_SECONDS);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   async function handleCrisisAwareResponse(res: Response) {
     if (!res.ok) {
@@ -70,12 +77,27 @@ export default function JournalComposer() {
       mediaRecorderRef.current = recorder;
       recorder.start();
       setRecorderState("recording");
+
+      setSecondsLeft(MAX_RECORDING_SECONDS);
+      countdownRef.current = setInterval(() => {
+        setSecondsLeft((s) => {
+          if (s <= 1) {
+            stopRecording();
+            return 0;
+          }
+          return s - 1;
+        });
+      }, 1000);
     } catch {
       setError("Couldn't access the microphone. Check browser permissions.");
     }
   }
 
   function stopRecording() {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
     mediaRecorderRef.current?.stop();
     setRecorderState("processing");
   }
@@ -147,7 +169,8 @@ export default function JournalComposer() {
         <div className="space-y-2">
           <p className="text-sm text-neutral-500">
             Speak in whatever mix of languages feels natural — Hindi, English or
-            both. It&apos;ll be transcribed automatically.
+            both. It&apos;ll be transcribed automatically. Clips are capped at{" "}
+            {MAX_RECORDING_SECONDS} seconds.
           </p>
           {recorderState === "idle" && (
             <button
@@ -162,7 +185,7 @@ export default function JournalComposer() {
               onClick={stopRecording}
               className="rounded-md bg-red-600 text-white px-4 py-2 text-sm font-medium animate-pulse"
             >
-              ■ Stop recording
+              ■ Stop recording ({secondsLeft}s left)
             </button>
           )}
           {recorderState === "processing" && (
